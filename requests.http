@@ -1,0 +1,71 @@
+@baseUrl = http://localhost:3000/api/v1
+# Rode "npm run seed", faça GET /escritores, GET /leitores e GET /posts e cole os _id abaixo
+@escritorId = COLE_O_ID_DE_UM_ESCRITOR
+@leitorId = COLE_O_ID_DE_UM_LEITOR
+@postId = COLE_O_ID_DE_UM_POST
+
+### Escritores
+GET {{baseUrl}}/escritores
+
+###
+GET {{baseUrl}}/escritores/{{escritorId}}
+
+###
+POST {{baseUrl}}/escritores
+Content-Type: application/json
+
+{ "nome": "Bruna Alves", "email": "bruna@blog.com" }
+
+###
+PUT {{baseUrl}}/escritores/{{escritorId}}
+Content-Type: application/json
+
+{ "nome": "Nome Atualizado", "email": "atualizado@blog.com" }
+
+###
+DELETE {{baseUrl}}/escritores/{{escritorId}}
+
+### Leitores
+GET {{baseUrl}}/leitores
+
+###
+POST {{baseUrl}}/leitores
+Content-Type: application/json
+
+{ "nome": "Pedro Leitor", "email": "pedro@leitor.com" }
+
+### Posts
+GET {{baseUrl}}/posts
+
+###
+GET {{baseUrl}}/posts?q=feira
+
+###
+GET {{baseUrl}}/posts?escritorId={{escritorId}}
+
+###
+GET {{baseUrl}}/posts/{{postId}}
+
+###
+POST {{baseUrl}}/posts
+Content-Type: application/json
+
+{ "titulo": "Novo post", "conteudo": "Texto do artigo.", "escritorId": "{{escritorId}}" }
+
+###
+PUT {{baseUrl}}/posts/{{postId}}
+Content-Type: application/json
+
+{ "titulo": "Título editado", "conteudo": "Conteúdo editado." }
+
+###
+DELETE {{baseUrl}}/posts/{{postId}}
+
+### Leituras
+POST {{baseUrl}}/posts/{{postId}}/leituras
+Content-Type: application/json
+
+{ "leitorId": "{{leitorId}}" }
+
+###
+GET {{baseUrl}}/posts/{{postId}}/leituras

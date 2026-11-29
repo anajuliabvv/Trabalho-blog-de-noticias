@@ -92,7 +92,7 @@ function renderWriters() {
         (writer) => `
         <div class="row">
           <span>${escapeHtml(writer.nome)} (${escapeHtml(writer.email)})</span>
-          <button class="secondary" data-action="delete-writer" data-id="${writer.id}">Delete</button>
+          <button class="secondary" data-action="delete-writer" data-id="${writer._id}">Delete</button>
         </div>`
       )
       .join("");
@@ -100,7 +100,7 @@ function renderWriters() {
 
   const selected = elements.postWriter.value;
   elements.postWriter.innerHTML = state.writers
-    .map((writer) => `<option value="${writer.id}">${escapeHtml(writer.nome)}</option>`)
+    .map((writer) => `<option value="${writer._id}">${escapeHtml(writer.nome)}</option>`)
     .join("");
   if (selected) elements.postWriter.value = selected;
 }
@@ -121,7 +121,7 @@ function renderReaders() {
 
   const selected = elements.readerSelect.value;
   elements.readerSelect.innerHTML = state.readers
-    .map((reader) => `<option value="${reader.id}">${escapeHtml(reader.nome)}</option>`)
+    .map((reader) => `<option value="${reader._id}">${escapeHtml(reader.nome)}</option>`)
     .join("");
   if (selected) elements.readerSelect.value = selected;
 }
@@ -134,7 +134,7 @@ function renderPosts() {
 
   elements.postList.innerHTML = state.posts
     .map((post) => {
-      const writer = state.writers.find((item) => item.id === post.escritorId);
+      const writer = state.writers.find((item) => item._id === post.escritorId);
       const writerName = writer ? writer.nome : "Unknown writer";
       const date = new Date(post.criadoEm).toLocaleDateString("en-US");
       return `
@@ -143,9 +143,9 @@ function renderPosts() {
         <p class="meta">By ${escapeHtml(writerName)} | ${post.palavras} words | ${date}</p>
         <p class="content">${escapeHtml(post.conteudo)}</p>
         <div class="actions">
-          <button data-action="edit-post" data-id="${post.id}">Edit</button>
-          <button class="secondary" data-action="delete-post" data-id="${post.id}">Delete</button>
-          <button class="secondary" data-action="read-post" data-id="${post.id}">Mark as read</button>
+          <button data-action="edit-post" data-id="${post._id}">Edit</button>
+          <button class="secondary" data-action="delete-post" data-id="${post._id}">Delete</button>
+          <button class="secondary" data-action="read-post" data-id="${post._id}">Mark as read</button>
         </div>
       </article>`;
     })
@@ -168,9 +168,9 @@ function resetPostForm() {
 }
 
 function startEditing(postId) {
-  const post = state.posts.find((item) => item.id === postId);
+  const post = state.posts.find((item) => item._id === postId);
   if (!post) return;
-  elements.postId.value = post.id;
+  elements.postId.value = post._id;
   elements.postTitle.value = post.titulo;
   elements.postContent.value = post.conteudo;
   elements.postWriter.value = post.escritorId;
@@ -200,7 +200,7 @@ async function handlePostSubmit(event) {
         body: JSON.stringify({
           titulo: elements.postTitle.value,
           conteudo: elements.postContent.value,
-          escritorId: Number(elements.postWriter.value),
+          escritorId: elements.postWriter.value,
         }),
       });
       showMessage("Post published.", "success");
@@ -251,7 +251,7 @@ async function handleReaderSubmit(event) {
 async function handlePostListClick(event) {
   const button = event.target.closest("button[data-action]");
   if (!button) return;
-  const id = Number(button.dataset.id);
+  const id = button.dataset.id;
   const action = button.dataset.action;
 
   try {
@@ -265,7 +265,7 @@ async function handlePostListClick(event) {
       await loadPosts();
     }
     if (action === "read-post") {
-      const readerId = Number(elements.readerSelect.value);
+      const readerId = elements.readerSelect.value;
       if (!readerId) {
         showMessage("Add a reader first.", "error");
         return;

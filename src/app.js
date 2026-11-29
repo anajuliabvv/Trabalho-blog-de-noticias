@@ -1,25 +1,24 @@
 const express = require("express");
 const path = require("path");
-const escritoresRoutes = require("./routes/escritores");
-const leitoresRoutes = require("./routes/leitores");
-const postsRoutes = require("./routes/posts");
+const logger = require("./middlewares/logger");
+const cors = require("./middlewares/cors");
+const { formatoV1 } = require("./middlewares/formatoV1");
+const { rotaNaoEncontrada, tratadorDeErros } = require("./middlewares/erros");
+const routes = require("./routes");
 
 const app = express();
+
+app.use(logger);
+app.use(cors);
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "..", "public")));
+
 app.get("/", (req, res) => res.json({ mensagem: "API do Blog no ar" }));
-app.use("/escritores", escritoresRoutes);
-app.use("/leitores", leitoresRoutes);
-app.use("/posts", postsRoutes);
 
-app.use((req, res) => res.status(404).json({ erro: "Rota não encontrada" }));
+app.use("/api/v1", formatoV1, routes);
+app.use(routes);
 
-app.use((err, req, res, next) => {
-  if (err.type === "entity.parse.failed") {
-    return res.status(400).json({ erro: "JSON inválido" });
-  }
-  console.error(err);
-  res.status(500).json({ erro: "Erro interno do servidor" });
-});
+app.use(rotaNaoEncontrada);
+app.use(tratadorDeErros);
 
 module.exports = app;
