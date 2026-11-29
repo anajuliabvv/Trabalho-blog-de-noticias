@@ -1,12 +1,26 @@
 {
   "name": "blog-api",
-  "version": "1.0.0",
-  "description": "API REST de Blog com Express.js",
+  "version": "2.0.0",
+  "description": "API REST de Blog com Express.js, MVC e MongoDB",
   "main": "src/server.js",
   "scripts": {
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "db:logs": "docker compose logs -f mongo",
+    "prestart": "npm run db:up",
     "start": "node src/server.js",
-    "dev": "node --watch src/server.js"
+    "predev": "npm run db:up",
+    "dev": "node --watch src/server.js",
+    "preseed": "npm run db:up",
+    "seed": "node src/seed.js",
+    "start:semdocker": "node src/server.js"
   },
-  "engines": { "node": ">=18" },
-  "dependencies": { "express": "^5.1.0" }
+  "engines": {
+    "node": ">=20.19"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "mongodb": "^7.9.1"
+  }
 }
