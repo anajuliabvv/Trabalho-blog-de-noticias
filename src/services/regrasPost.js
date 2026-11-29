@@ -1,4 +1,5 @@
-const db = require("../data/db");
+const AppError = require("../errors/AppError");
+const criacaoModel = require("../models/criacao.model");
 
 const MAX_PALAVRAS = 500;
 const MAX_POSTS_POR_DIA = 3;
@@ -15,21 +16,27 @@ function hoje() {
 function validarLimitePalavras(conteudo) {
   const total = contarPalavras(conteudo);
   if (total > MAX_PALAVRAS) {
-    return `O artigo tem ${total} palavras; o limite é ${MAX_PALAVRAS}`;
+    throw new AppError("REGRA_NEGOCIO", `O artigo tem ${total} palavras; o limite é ${MAX_PALAVRAS}`);
   }
-  return null;
 }
 
-function validarLimiteDiario(escritorId) {
-  const criadosHoje = db.criacoes.filter((c) => c.escritorId === escritorId && c.dia === hoje()).length;
-  if (criadosHoje >= MAX_POSTS_POR_DIA) {
-    return `O escritor já publicou ${MAX_POSTS_POR_DIA} artigos hoje`;
+async function validarLimiteDiario(escritorId) {
+  const criadosHoje = await criacaoModel.buscarTodas({ escritorId, dia: hoje() });
+  if (criadosHoje.length >= MAX_POSTS_POR_DIA) {
+    throw new AppError("REGRA_NEGOCIO", `O escritor já publicou ${MAX_POSTS_POR_DIA} artigos hoje`);
   }
-  return null;
 }
 
-function registrarCriacao(escritorId) {
-  db.criacoes.push({ escritorId, dia: hoje() });
+async function registrarCriacao(escritorId) {
+  await criacaoModel.inserir({ escritorId, dia: hoje() });
 }
 
-module.exports = { contarPalavras, validarLimitePalavras, validarLimiteDiario, registrarCriacao };
+module.exports = {
+  MAX_PALAVRAS,
+  MAX_POSTS_POR_DIA,
+  contarPalavras,
+  hoje,
+  validarLimitePalavras,
+  validarLimiteDiario,
+  registrarCriacao,
+};
