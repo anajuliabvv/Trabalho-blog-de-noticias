@@ -1,12 +1,13 @@
 # API do Blog
 
-API REST em JavaScript com Express.js e MongoDB para um blog de notícias com escritores, leitores e posts. O código segue o padrão **MVC adaptado a APIs**: `routes → controllers → services → models`.
+API REST em JavaScript com Express.js e MongoDB para um blog de notícias com escritores, leitores e posts. Ela é o back-end do trabalho de PTAS4 e é consumida pelo front-end (PTAC4) que fica na raiz deste repositório. O código segue o padrão **MVC adaptado a APIs**: `routes → controllers → services → models`.
 
 ## Como rodar
 
 Requisitos: Node.js 20.19 ou superior e Docker (para o MongoDB).
 
 ```bash
+cd server               # a API fica na pasta server/ do repositório
 cp .env.example .env       # credenciais do MongoDB (o .env não vai para o Git)
 npm install
 npm start                  # sobe o MongoDB sozinho (docker) e inicia a API em http://localhost:3000
@@ -121,5 +122,5 @@ CORS liberado para `http://localhost:5173` (mude com `CORS_ORIGINS` no `.env`).
 
 ## Autores
 
-- Pedro Otávio Arrais dos Santos (Integrante A)
-- @anajuliabvv (Integrante B)
+- Pedro Otávio Arrais dos Santos (@irrealsant)
+- @anajuliabvv
