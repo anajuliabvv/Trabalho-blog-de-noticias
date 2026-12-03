@@ -94,3 +94,42 @@ Documento real devolvido por `GET /api/v1/posts`:
 ```
 
 No MongoDB, um **documento** é um objeto JSON como o acima, e uma **coleção** é o conjunto de documentos do mesmo tipo (aqui, a coleção `posts`), parecida com uma tabela do SQL, mas sem schema fixo: cada documento pode ter campos diferentes. O MongoDB gera para cada documento um `_id` do tipo ObjectId, uma string de 24 caracteres hexadecimais, enquanto bancos SQL e o JSONPlaceholder usam um `id` numérico inteiro e incremental (1, 2, 3...). Por isso o front usa `post._id` como chave da lista e nas URLs de `PUT` e `DELETE`, e o campo `escritorId` guarda o `_id` do escritor, que faz o papel de uma chave estrangeira, mas sem o banco garantir a relação: quem confere isso é o service da API.
+## Estrutura do front
+
+```
+src/
+  api.js                      helper de API (único lugar com fetch)
+  utils/posts.js              funções puras (busca, validação, formatação)
+  components/                 BuscaPosts, CartaoPost, FormularioPost, ListaPosts
+  App.jsx                     estados, efeitos e fluxos de CRUD
+  App.css
+docs/                         capturas de tela
+```
+
+## Onde cada requisito está
+
+| Requisito | Onde |
+|---|---|
+| RF01 listar, estados e `AbortController` | `App.jsx` (`useEffect`), `ListaPosts.jsx` |
+| RF02 cadastrar | `FormularioPost.jsx` + `salvarPost` em `App.jsx` |
+| RF03 editar com cancelar | `postEmEdicao` em `App.jsx`, `FormularioPost.jsx` |
+| RF04 excluir | `excluir` em `App.jsx` |
+| RF05 busca no cliente | `filtrarPosts` em `utils/posts.js`, `BuscaPosts.jsx` |
+| RF06 validação sem chamar a API | `validarPost` em `utils/posts.js`, usada em `FormularioPost.jsx` |
+| RF07 helper de API | `src/api.js` |
+| RF08 / RF09 testes | arquivos `*.test.js` e `*.test.jsx` |
+| RF10 NoSQL vs SQL | seção acima |
+
+## Capturas de tela
+
+Lista de posts com a busca:
+
+![Lista de posts com busca](docs/tela-lista.png)
+
+Formulário no modo edição:
+
+![Formulário em modo edição](docs/tela-formulario.png)
+
+Estado de erro quando a API está parada:
+
+![Estado de erro com botão Tentar novamente](docs/tela-erro.png)
