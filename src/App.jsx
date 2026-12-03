@@ -1,5 +1,11 @@
 import { useEffect, useState } from "react";
-import { atualizarPost, criarPost, listarEscritores, listarPosts } from "./api.js";
+import {
+  atualizarPost,
+  criarPost,
+  excluirPost,
+  listarEscritores,
+  listarPosts,
+} from "./api.js";
 import FormularioPost from "./components/FormularioPost.jsx";
 import ListaPosts from "./components/ListaPosts.jsx";
 
@@ -77,6 +83,25 @@ export default function App() {
     }
   }
 
+  async function excluir(post) {
+    if (!window.confirm(`Excluir o post "${post.titulo}"?`)) return;
+
+    setEnviando(true);
+    setErroApi(null);
+    setAviso(null);
+
+    try {
+      await excluirPost(post._id);
+      setPosts((anterior) => anterior.filter((p) => p._id !== post._id));
+      if (postEmEdicao?._id === post._id) setPostEmEdicao(null);
+      setAviso("Post excluído.");
+    } catch (e) {
+      setAviso(`Não foi possível excluir: ${e.message}`);
+    } finally {
+      setEnviando(false);
+    }
+  }
+
   function iniciarEdicao(post) {
     setErroApi(null);
     setAviso(null);
@@ -121,7 +146,7 @@ export default function App() {
             ocupado={enviando}
             onTentarNovamente={tentarNovamente}
             onEditar={iniciarEdicao}
-            onExcluir={() => {}}
+            onExcluir={excluir}
           />
         </section>
       </main>
