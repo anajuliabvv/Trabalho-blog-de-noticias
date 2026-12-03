@@ -6,8 +6,10 @@ import {
   listarEscritores,
   listarPosts,
 } from "./api.js";
+import BuscaPosts from "./components/BuscaPosts.jsx";
 import FormularioPost from "./components/FormularioPost.jsx";
 import ListaPosts from "./components/ListaPosts.jsx";
+import { filtrarPosts } from "./utils/posts.js";
 
 export default function App() {
   const [posts, setPosts] = useState([]);
@@ -16,6 +18,7 @@ export default function App() {
   const [erro, setErro] = useState(null);
   const [tentativa, setTentativa] = useState(0);
 
+  const [busca, setBusca] = useState("");
   const [postEmEdicao, setPostEmEdicao] = useState(null);
   const [enviando, setEnviando] = useState(false);
   const [erroApi, setErroApi] = useState(null);
@@ -113,6 +116,8 @@ export default function App() {
     setPostEmEdicao(null);
   }
 
+  const postsVisiveis = filtrarPosts(posts, busca);
+
   return (
     <div className="pagina">
       <header className="cabecalho">
@@ -135,11 +140,12 @@ export default function App() {
 
         <section className="regiao-lista" aria-labelledby="titulo-lista">
           <h2 id="titulo-lista">Posts</h2>
+          <BuscaPosts valor={busca} onChange={setBusca} />
           {aviso && <p role="status" className="aviso">{aviso}</p>}
           <ListaPosts
-            posts={posts}
+            posts={postsVisiveis}
             totalGeral={posts.length}
-            termo=""
+            termo={busca}
             escritores={escritores}
             carregando={carregando}
             erro={erro}
