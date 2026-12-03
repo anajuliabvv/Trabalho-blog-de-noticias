@@ -73,3 +73,21 @@ export async function apiPut(caminho, body, opcoes = {}) {
 export async function apiDelete(caminho, opcoes = {}) {
   return requisicao(caminho, { method: "DELETE", ...opcoes });
 }
+
+export async function listarPosts(opcoes = {}) {
+  const resposta = await apiGet("/posts", opcoes);
+  const itens = resposta.data;
+  return itens;
+}
+
+export async function listarEscritores(opcoes = {}) {
+  const resposta = await apiGet("/escritores", opcoes);
+  const itens = resposta.data;
+  return itens;
+}
+
+export const criarPost = (dados) => apiPost("/posts", dados);
+
+export const atualizarPost = (id, dados) => apiPut(`/posts/${id}`, dados);
+
+export const excluirPost = (id) => apiDelete(`/posts/${id}`);
