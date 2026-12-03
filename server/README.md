@@ -49,7 +49,6 @@ src/
   services/              escritores, leitores, posts e regrasPost.js
   models/                escritor, leitor, post, leitura, criacao
   utils/ids.js           validação e conversão de ObjectId
-public/                  página de teste (HTML, CSS e JS puros)
 ```
 
 Middlewares usados: `express.json()`, `logger` e `cors` (globais), `formatoV1` (só em `/api/v1`), `validarId` e os validadores de corpo (por rota, em array, como em `router.put("/:id", [validarId(), validarEscritor], ...)`), `rotaNaoEncontrada` e `tratadorDeErros` (últimos da pilha).
