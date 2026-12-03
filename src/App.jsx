@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { criarPost, listarEscritores, listarPosts } from "./api.js";
+import { atualizarPost, criarPost, listarEscritores, listarPosts } from "./api.js";
 import FormularioPost from "./components/FormularioPost.jsx";
 import ListaPosts from "./components/ListaPosts.jsx";
 
@@ -10,6 +10,7 @@ export default function App() {
   const [erro, setErro] = useState(null);
   const [tentativa, setTentativa] = useState(0);
 
+  const [postEmEdicao, setPostEmEdicao] = useState(null);
   const [enviando, setEnviando] = useState(false);
   const [erroApi, setErroApi] = useState(null);
   const [aviso, setAviso] = useState(null);
@@ -50,13 +51,23 @@ export default function App() {
     setAviso(null);
 
     try {
-      const novo = await criarPost({
-        titulo: dados.titulo.trim(),
-        conteudo: dados.conteudo.trim(),
-        escritorId: dados.escritorId,
-      });
-      setPosts((anterior) => [novo, ...anterior]);
-      setAviso("Post publicado.");
+      if (postEmEdicao) {
+        const atualizado = await atualizarPost(postEmEdicao._id, {
+          titulo: dados.titulo.trim(),
+          conteudo: dados.conteudo.trim(),
+        });
+        setPosts((anterior) => anterior.map((p) => (p._id === atualizado._id ? atualizado : p)));
+        setPostEmEdicao(null);
+        setAviso("Post atualizado.");
+      } else {
+        const novo = await criarPost({
+          titulo: dados.titulo.trim(),
+          conteudo: dados.conteudo.trim(),
+          escritorId: dados.escritorId,
+        });
+        setPosts((anterior) => [novo, ...anterior]);
+        setAviso("Post publicado.");
+      }
       return true;
     } catch (e) {
       setErroApi(e.message);
@@ -64,6 +75,17 @@ export default function App() {
     } finally {
       setEnviando(false);
     }
+  }
+
+  function iniciarEdicao(post) {
+    setErroApi(null);
+    setAviso(null);
+    setPostEmEdicao(post);
+  }
+
+  function cancelarEdicao() {
+    setErroApi(null);
+    setPostEmEdicao(null);
   }
 
   return (
@@ -75,14 +97,14 @@ export default function App() {
 
       <main className="conteudo">
         <section className="regiao-form" aria-labelledby="titulo-form">
-          <h2 id="titulo-form">Novo post</h2>
+          <h2 id="titulo-form">{postEmEdicao ? "Editar post" : "Novo post"}</h2>
           <FormularioPost
             escritores={escritores}
-            postEmEdicao={null}
+            postEmEdicao={postEmEdicao}
             enviando={enviando}
             erroApi={erroApi}
             onSalvar={salvarPost}
-            onCancelar={() => {}}
+            onCancelar={cancelarEdicao}
           />
         </section>
 
@@ -98,7 +120,7 @@ export default function App() {
             erro={erro}
             ocupado={enviando}
             onTentarNovamente={tentarNovamente}
-            onEditar={() => {}}
+            onEditar={iniciarEdicao}
             onExcluir={() => {}}
           />
         </section>
