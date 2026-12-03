@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { listarEscritores, listarPosts } from "./api.js";
+import { criarPost, listarEscritores, listarPosts } from "./api.js";
+import FormularioPost from "./components/FormularioPost.jsx";
 import ListaPosts from "./components/ListaPosts.jsx";
 
 export default function App() {
@@ -8,6 +9,10 @@ export default function App() {
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState(null);
   const [tentativa, setTentativa] = useState(0);
+
+  const [enviando, setEnviando] = useState(false);
+  const [erroApi, setErroApi] = useState(null);
+  const [aviso, setAviso] = useState(null);
 
   useEffect(() => {
     const ctrl = new AbortController();
@@ -39,6 +44,28 @@ export default function App() {
     setTentativa((t) => t + 1);
   }
 
+  async function salvarPost(dados) {
+    setEnviando(true);
+    setErroApi(null);
+    setAviso(null);
+
+    try {
+      const novo = await criarPost({
+        titulo: dados.titulo.trim(),
+        conteudo: dados.conteudo.trim(),
+        escritorId: dados.escritorId,
+      });
+      setPosts((anterior) => [novo, ...anterior]);
+      setAviso("Post publicado.");
+      return true;
+    } catch (e) {
+      setErroApi(e.message);
+      return false;
+    } finally {
+      setEnviando(false);
+    }
+  }
+
   return (
     <div className="pagina">
       <header className="cabecalho">
@@ -47,8 +74,21 @@ export default function App() {
       </header>
 
       <main className="conteudo">
+        <section className="regiao-form" aria-labelledby="titulo-form">
+          <h2 id="titulo-form">Novo post</h2>
+          <FormularioPost
+            escritores={escritores}
+            postEmEdicao={null}
+            enviando={enviando}
+            erroApi={erroApi}
+            onSalvar={salvarPost}
+            onCancelar={() => {}}
+          />
+        </section>
+
         <section className="regiao-lista" aria-labelledby="titulo-lista">
           <h2 id="titulo-lista">Posts</h2>
+          {aviso && <p role="status" className="aviso">{aviso}</p>}
           <ListaPosts
             posts={posts}
             totalGeral={posts.length}
@@ -56,6 +96,7 @@ export default function App() {
             escritores={escritores}
             carregando={carregando}
             erro={erro}
+            ocupado={enviando}
             onTentarNovamente={tentarNovamente}
             onEditar={() => {}}
             onExcluir={() => {}}
