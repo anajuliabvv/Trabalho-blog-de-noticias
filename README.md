@@ -7,7 +7,7 @@ Trabalhos práticos de PTAC4 (front-end) e PTAS4 (back-end), IFMS 2026/02, feito
 ## Autores
 
 - Pedro Otávio Arrais dos Santos (@irrealsant)
-- @anajuliabvv
+- Ana Júlia barbaresco viana (@anajuliabvv)
 
 ## Estrutura do repositório
 
@@ -29,8 +29,8 @@ Como rodar a API (precisa de Node.js 20.19+ e Docker):
 cd server
 cp .env.example .env
 npm install
-npm start          # sobe o MongoDB em Docker sozinho e inicia a API em http://localhost:3000
-npm run seed       # em outro terminal: 2 escritores, 1 leitor e 2 posts de exemplo
+npm start          
+npm run seed       
 ```
 
 Os dados ficam no MongoDB (volume do Docker) e continuam depois de reiniciar a API. Todo post pertence a um escritor, então é preciso ter pelo menos um escritor (o `npm run seed` cria dois).
@@ -62,7 +62,7 @@ Requisitos: Node.js 18 ou superior e a API rodando (acima).
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173
+npm run dev      
 ```
 
 Para apontar para outra API, copie `.env.example` para `.env` e ajuste `VITE_API_URL`.
@@ -70,10 +70,27 @@ Para apontar para outra API, copie `.env.example` para `.env` e ajuste `VITE_API
 ## Testes e build
 
 ```bash
-npm test         # Vitest + React Testing Library (todos verdes)
-npm run build    # gera a pasta dist/
+npm test         
+npm run build    
 ```
 
 - `src/utils/posts.test.js`: testes de unidade das funções puras (`contarPalavras`, `filtrarPosts`, `validarPost` com `toThrow`, `formatarData` com `toThrow`, `nomeDoEscritor`, `resumir`).
 - `src/api.test.js`: testes do helper com `fetch` simulado (envelope, JSON no POST, status 204, mensagens de erro, falha de rede, `AbortError`).
 - `src/components/*.test.jsx`: testes de componente com RTL (`CartaoPost`, `FormularioPost`, `ListaPosts` e `BuscaPosts`), sem chamar a API.
+## NoSQL vs SQL
+
+Documento real devolvido por `GET /api/v1/posts`:
+
+```json
+{
+  "_id": "6b0f6cfe68949596f580862b",
+  "titulo": "Prefeitura anuncia novas ciclovias",
+  "escritorId": "6b0f6cfe68949596f5808628",
+  "conteudo": "A prefeitura divulgou o plano de ampliação das ciclovias da cidade, com mais de vinte quilômetros de novas faixas previstas para os próximos meses.",
+  "palavras": 24,
+  "criadoEm": "2026-12-02T00:57:34.347Z",
+  "atualizadoEm": "2026-12-02T00:57:34.347Z"
+}
+```
+
+No MongoDB, um **documento** é um objeto JSON como o acima, e uma **coleção** é o conjunto de documentos do mesmo tipo (aqui, a coleção `posts`), parecida com uma tabela do SQL, mas sem schema fixo: cada documento pode ter campos diferentes. O MongoDB gera para cada documento um `_id` do tipo ObjectId, uma string de 24 caracteres hexadecimais, enquanto bancos SQL e o JSONPlaceholder usam um `id` numérico inteiro e incremental (1, 2, 3...). Por isso o front usa `post._id` como chave da lista e nas URLs de `PUT` e `DELETE`, e o campo `escritorId` guarda o `_id` do escritor, que faz o papel de uma chave estrangeira, mas sem o banco garantir a relação: quem confere isso é o service da API.

@@ -12,6 +12,7 @@ export default function ListaPosts({
   onTentarNovamente,
   onEditar,
   onExcluir,
+  onLer,
 }) {
   if (carregando) {
     return <p role="status" className="estado">Carregando posts…</p>;
@@ -44,6 +45,7 @@ export default function ListaPosts({
           desabilitado={ocupado}
           onEditar={onEditar}
           onExcluir={onExcluir}
+          onLer={onLer}
         />
       ))}
     </div>

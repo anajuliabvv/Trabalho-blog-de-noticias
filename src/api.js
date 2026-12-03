@@ -76,18 +76,25 @@ export async function apiDelete(caminho, opcoes = {}) {
 
 export async function listarPosts(opcoes = {}) {
   const resposta = await apiGet("/posts", opcoes);
-  const itens = resposta.data;
-  return itens;
+  return resposta.data;
 }
 
 export async function listarEscritores(opcoes = {}) {
   const resposta = await apiGet("/escritores", opcoes);
-  const itens = resposta.data;
-  return itens;
+  return resposta.data;
+}
+
+export async function listarLeitores(opcoes = {}) {
+  const resposta = await apiGet("/leitores", opcoes);
+  return resposta.data;
 }
 
 export const criarPost = (dados) => apiPost("/posts", dados);
-
 export const atualizarPost = (id, dados) => apiPut(`/posts/${id}`, dados);
-
 export const excluirPost = (id) => apiDelete(`/posts/${id}`);
+
+export const criarEscritor = (dados) => apiPost("/escritores", dados);
+export const excluirEscritor = (id) => apiDelete(`/escritores/${id}`);
+
+export const criarLeitor = (dados) => apiPost("/leitores", dados);
+export const registrarLeitura = (postId, leitorId) => apiPost(`/posts/${postId}/leituras`, { leitorId });
