@@ -121,8 +121,8 @@ export default function App() {
   return (
     <div className="pagina">
       <header className="cabecalho">
-        <h1>Blog de Notícias</h1>
-        <p>Escritores publicam, leitores acompanham. Cada artigo tem até 500 palavras.</p>
+        <h1>Mine Blog</h1>
+        <p>A comunidade de minecraft inteira em um blog!</p>
       </header>
 
       <main className="conteudo">
